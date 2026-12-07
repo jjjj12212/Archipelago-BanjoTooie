@@ -1,3 +1,6 @@
+# 4.13.2
+  - User reported an issue with generation on multiworld.gg. This fixes that issue.
+
 # 4.13.1
   - Fixes for the following:
     - (Everdrive) receiving a Green Relic text fix
