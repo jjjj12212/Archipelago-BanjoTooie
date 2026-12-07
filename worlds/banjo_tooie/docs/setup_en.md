@@ -14,6 +14,8 @@ Our implementation also supports the Everdrive 3.0 and X7. (USB Support).
             -   Version **2.10** and later are supported
             -   Detailed installation instructions for BizHawk can be found at the above link
             -   Windows users must run the prereq installer first, which can also be found at the above link
+            -   We recommend you to use other emulators as Bizhawk is prone to crashes during gameplay.
+            -   To help recover from crashes in Bizhawk, load BT_companion.lua by dragging the lua script from data/lua/BT_companion.lua onto bizhawk.
         -   Project64 3.0: [Public Releases](https://www.pj64-emu.com/public-releases)
             -   Version **3.0.1** supported
             -   Default settings should work.

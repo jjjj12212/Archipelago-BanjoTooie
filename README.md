@@ -1,4 +1,4 @@
-# Archipelago Banjo-Tooie (US-Only) | 4.13.1
+# Archipelago Banjo-Tooie (US-Only) | 4.13.2
 Banjo Tooie for Archipelago 
 
 # Current Implementation
