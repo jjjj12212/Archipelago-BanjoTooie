@@ -258,7 +258,11 @@ async def patch_and_run(show_path: bool):
     if program_path and os.path.isfile(program_path) and (not program or program.poll() != None):
       import shlex, subprocess
       logger.info(f"Automatically starting {program_path}")
-      args = [*shlex.split(program_path)]
+      if "RMG" in program_path:
+          args = [] 
+          args.append(program_path)
+      else:
+        args = [*shlex.split(program_path)]
       program_args = bt_options.program_args
       if program_args == "--lua=":
         # Fix old host yaml settings
