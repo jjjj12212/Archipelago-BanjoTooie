@@ -575,6 +575,10 @@ class BanjoTooieContext(CommonContext):
                     "Please update to the latest version. " +
                     "Your connection to the Archipelago server will not be accepted."
                 )
+            self.items_received = []
+            if self.emu_loader is not None and self.emu_loader.is_connected():
+                emu_game.write_clear_items(self.emu_loader)
+                self.startup = False
             self.deathlink_enabled = bool(self.slot_data["options"]["death_link"])
             self.taglink_enabled = bool(self.slot_data["options"]["tag_link"])
             async_start(self.update_death_link(self.deathlink_enabled), name="Update Deathlink")
