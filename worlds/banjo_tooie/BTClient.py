@@ -30,18 +30,18 @@ RDRAM_SIZE = 0x800000  # 8 MB with expansion pak (required by BT)
 BTHACK_ANCHOR_OFFSET = 0x400000  # physical RDRAM offset of AP_MEMORY_PTR
 BTHACK_STRUCT_SIZE = 52
 BTHACK_SUB_POINTER_OFFSETS = (
-    0x04,  # pc
-    0x08,  # pc_message
-    0x0C,  # signpost_messages
-    0x10,  # pc_settings
-    0x14,  # pc_items
-    0x18,  # pc_traps
-    0x1C,  # pc_exit_map
-    0x20,  # n64
-    0x24,  # n64_saves_real
-    0x28,  # n64_saves_fake
-    0x2C,  # n64_saves_nests
-    0x30,  # n64_saves_signposts
+    0x08,  # pc
+    0x0C,  # pc_message
+    0x10,  # signpost_messages
+    0x14,  # pc_settings
+    0x18,  # pc_items
+    0x1C,  # pc_traps
+    0x20,  # pc_exit_map
+    0x24,  # n64
+    0x28,  # n64_saves_real
+    0x2C,  # n64_saves_fake
+    0x30,  # n64_saves_nests
+    0x34,  # n64_saves_signposts
 )
 
 DEATH_MESSAGES = [
@@ -88,9 +88,9 @@ class BTEmuLoaderClient(EmuLoaderClient):
         anchor = self.get_anchor()
         if anchor is None:
             return None
-        major = self.read_u16(RDRAM_BASE + anchor + 0x0)
-        minor = self.read_u8(RDRAM_BASE + anchor + 0x2)
-        patch = self.read_u8(RDRAM_BASE + anchor + 0x3)
+        major = self.read_u16(RDRAM_BASE + anchor + 0x4 + 0x0)
+        minor = self.read_u8(RDRAM_BASE + anchor + 0x4 + 0x2)
+        patch = self.read_u8(RDRAM_BASE + anchor  + 0x4 + 0x3)
         return (major, minor, patch)
 
 
@@ -115,14 +115,21 @@ def validate_bt_signature(pm: ProcessMemory, rdram_base: int) -> bool:
     if physical + BTHACK_STRUCT_SIZE > RDRAM_SIZE:
         return False
     try:
-        struct_bytes = pm.read_bytes(rdram_base + physical, BTHACK_STRUCT_SIZE)
+        val = pm.read_bytes(rdram_base + physical, 4)
+        if val == b'\x00\x00\x00\x00\x00\x00\x00\x00' or val == b'\x00\x00\x00\x00':
+            return False
+        if val == b'3202':
+            return True
+        else:
+            return False
+#        struct_bytes = pm.read_bytes(rdram_base + physical, BTHACK_STRUCT_SIZE)
     except Exception:
         return False
-    for offset in BTHACK_SUB_POINTER_OFFSETS:
-        sub_ptr = int.from_bytes(struct_bytes[offset : offset + 4], "little")
-        if not is_rdram_pointer(sub_ptr):
-            return False
-    return True
+    # for offset in BTHACK_SUB_POINTER_OFFSETS:
+    #     sub_ptr = int.from_bytes(struct_bytes[offset : offset + 4], "little")
+    #     if not is_rdram_pointer(sub_ptr):
+    #         return False
+    #return True
 
 SYSTEM_MESSAGE_ID = 0
 
@@ -163,7 +170,7 @@ bt_loc_name_to_id = BanjoTooieWorld.location_name_to_id
 bt_itm_name_to_id = BanjoTooieWorld.item_name_to_id
 script_version: int = 5
 version: str = BanjoTooieWorld.world_version.as_simple_string()
-patch_md5: str = "1876534db1ec87691faf474f461619d8"
+patch_md5: str = "21ce23dc59dea7ada4198fd984197dd7"
 bt_options = BanjoTooieWorld.settings
 program = None
 
