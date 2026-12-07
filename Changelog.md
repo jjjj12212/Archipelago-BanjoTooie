@@ -1,5 +1,4 @@
 # 4.13.2
-  - User reported an issue with generation on multiworld.gg. This fixes that issue
   - (Hopefully) Fix better memory detection for PJ64 and Bizhawk
 
 # 4.13.1
