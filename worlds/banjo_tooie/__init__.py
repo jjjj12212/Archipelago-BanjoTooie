@@ -220,7 +220,7 @@ class BanjoTooieWorld(World):
 
     @classmethod
     def get_setting(cls, key: str, default: Any = None) -> Any:
-        try: cls.settings.get(key, default)
+        try: return cls.settings.get(key, default)
         except: return default
 
     def create_item(self, name: str) -> Item:
