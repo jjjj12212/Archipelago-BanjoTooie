@@ -1,3 +1,7 @@
+# 4.13.3
+  - fixed the autostart and rom patching
+  - fixed bug where if you leave BTClient open and switch slots, items will transfer to new slot (emulators only) 
+
 # 4.13.2
   - (Hopefully) Fix better memory detection for PJ64 and Bizhawk
 
