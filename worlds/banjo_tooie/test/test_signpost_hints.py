@@ -27,6 +27,13 @@ class TestSignpostsHints(BanjoTooieTestBase):
         non_joke_hints = len([hint_data for hint_data in self.world.hints.values() if hint_data.location_id])
         assert non_joke_hints == self.world.options.signpost_hints.value
 
+    def test_hinted_locations_are_unique(self) -> None:
+        hinted_with_items = [
+            hint_data for hint_data in self.world.hints.values() if hint_data.location_id is not None
+        ]
+        location_ids = [hint_data.location_id for hint_data in hinted_with_items]
+        assert len(location_ids) == len(set(location_ids))
+
     def test_move_hint_count(self) -> None:
         move_names = [
             *[move_name for move_name in moves_table.keys()],
@@ -137,13 +144,23 @@ class TestCrypticSignpostsHints(TestSignpostsHints):
             classification_keywords = {
                 ItemClassification.progression: [
                     "wonderful", "legendary one-of-a-kind", "Wahay of the Duo", "Wahay of the Archipelago"],
+                ItemClassification.progression | ItemClassification.useful: [
+                    "truly", "wonderful", "legendary one-of-a-kind",
+                    "Wahay of the Duo", "Wahay of the Archipelago"],
                 ItemClassification.progression_deprioritized_skip_balancing: [
                     "Wahay of the Duo", "Wahay of the Archipelago", "great"],
                 ItemClassification.useful: ["good"],
                 ItemClassification.filler: ["useless"],
                 ItemClassification.trap: ["bad"],
             }
-            keywords = classification_keywords[hinted_location.item.classification]
+            item_classification = hinted_location.item.classification
+            if (
+                ItemClassification.progression in item_classification
+                and ItemClassification.useful in item_classification
+            ):
+                keywords = classification_keywords[ItemClassification.progression | ItemClassification.useful]
+            else:
+                keywords = classification_keywords[item_classification]
 
             assert 'Your' in hint_data.text
             assert location in hint_data.text

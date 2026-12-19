@@ -1,3 +1,45 @@
+# 4.14.0
+  - Reworded Victory Condition and Open Hag 1 option descriptions to be more clear.
+  - These items now have the progression + useful item classification:
+    - Egg Aim
+    - Grip Grab
+    - Split Up
+    - Grenade Eggs
+    - Clockwork Kazooie Eggs
+    - Tall Jump
+    - Talon Trot
+    - Climb
+    - Dive
+    - Progressive Egg Aim (and adv)
+    - Progressive Eggs
+    - Progressive Water Training (and adv)
+    - Jinjo Village Silo
+  - Changed the way that hints are generated.
+    - Hints can only show locations that contain a randomised item.
+    - Reworked the way locations are weighted when picking the hinted locations.
+    - Progression + useful items now have "truly" as part of a cryptic hint. For example, `g0goTBC's TDL: Scrotty Jiggy has your truly legendary one-of-a-kind item.`
+  - Bug fixes
+    - Cheato Rewards: When you don't randomise them, you no longer have ungettable locations.
+  - Logic fixes
+    - These have damage boost options that are rmeoved from easy tricks, since it no longer takes damage boosting in logic:
+      - GI Trash Compactor Nests
+      - WW Haunted Cavern Cheato Page
+    - Cliff Top to Chuffy: No longer expects you to be able to defeat Old King Coal to be able to do it.
+    - Quagmire Medium height Feather Nest: You can damage boost to it in hard tricks+
+    - Targitzan jiggy: Fixed a bug where intended logic was expected to defeat Targitzan with just grenades.
+    - GGM Mumbo areas: fix logic inconsistency that made intended logic more lenient than the rest.
+    - Defeating Old King Coal: it is no longer expected to defeat it with beak barge in easy tricks logic.
+    - TDL Stomping Plains Jiggy: hard and glitches logic can expect you to cross as BK with just tall jump.
+    - Entering Terry's nest through inside the mountain: Removed from easy tricks.
+    - Using the flight pad in TDL: Removed talon trot + flutter to reach the pillar from easy tricks.
+    - TDL Lakeside honeycomb: Removed jumping to it in talon trot from easy tricks.
+    - GI Trebleclef: fixed the logic that did not consider the Open Front door yaml option.
+    - GI Guarded Jiggy: Removed the option to kill the tintup with blue eggs on intended and easy tricks because it's too hard.
+    - GI Attic Jiggy: If getting as Solo Kazooie, requires one of tall jump, glide, wing whack, or Leg Spring 
+    - HFP Boggy's notes and Mildred Jinjo: you can get up the steps with Claw Clamber Boots.
+    - CCL Humba Jinjo: Can be gotten with just Flap Flip on hard tricks +
+    - CCL Indoors Glowbo: on easy tricks, can be gotten with shack pack, but without tall jump.
+
 # 4.13.3
   - fixed the autostart and rom patching
   - fixed bug where if you leave BTClient open and switch slots, items will transfer to new slot (emulators only) 

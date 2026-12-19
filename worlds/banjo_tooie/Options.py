@@ -509,7 +509,7 @@ class GIFrontDoor(Toggle):
 
 
 class OpenHag1(DefaultOnToggle):
-    """HAG 1 boss fight is opened when Cauldron Keep is opened, requiring fewer Jiggies to win."""
+    """HAG 1 boss fight is opened when Cauldron Keep is opened, requiring fewer Jiggies to win. This option only has an impact when 'Hag 1' is your Victory Condition."""
     display_name = "Open HAG 1"
 
 
@@ -560,10 +560,10 @@ class VictoryCondition(Choice):
         Minigame Hunt: Clear the 14 minigames and the final Canary Mary race in Cloud Cuckcoo Land \
 to collect Mumbo Tokens.
         Boss Hunt: Defeat the 8 world bosses and collect their Mumbo Tokens.
-        Jinjo Family Rescue: Rescue Jinjo Families to collect their prized Mumbo Tokens.
+        Jinjo Family Rescue: Rescue Jinjo Families to collect their prized Mumbo Tokens, then go party at Bottles' house!
         Wonderwing Challenge: Collect all 32 Mumbo Tokens across all boss fights, mini games, and \
 every Jinjo family to gain access to HAG1 and Defeat Grunty. The Ultimate Banjo Tooie experience!!
-        Token Hunt: Mumbo's Tokens are scattered around the world. Help him find them!
+        Token Hunt: Mumbo's Tokens are scattered around the world. Help him find them, then go party at Bottles' house!
         Boss Hunt + Hag1: Combines Boss Hunt with HAG-1. HAG-1 won't open until the required amount \
 of bosses are defeated."""
     display_name = "Victory Condition"

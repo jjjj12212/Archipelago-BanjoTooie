@@ -1,16 +1,93 @@
 import re
 from typing import List, Set, Union, TYPE_CHECKING
 from dataclasses import dataclass
-from BaseClasses import ItemClassification, Location, LocationProgressType, CollectionState
+from BaseClasses import ItemClassification, Location, LocationProgressType, CollectionState, MultiWorld
 from .Options import HintClarity, AddSignpostHintsToArchipelagoHints
 from .Items import moves_table, bk_moves_table, progressive_ability_table
-from .Locations import (MumboTokenBoss_table, MumboTokenGames_table, MumboTokenJinjo_table, all_location_table,
-                        WorldUnlocks_table)
+from .Locations import all_location_table
 from .Names import locationName
 if TYPE_CHECKING:
     from . import BanjoTooieWorld
 
 TOTAL_HINTS = 61
+
+SLOW_LOCATION_NAMES = [
+    locationName.JINJOGM1,
+    locationName.JINJOGI3,
+    locationName.JINJOGI5,
+    locationName.JIGGYMT1,
+    locationName.JIGGYMT5,
+    locationName.JIGGYGM5,
+    locationName.JIGGYMT3,
+    locationName.JIGGYWW1,
+    locationName.JIGGYWW2,
+    locationName.JIGGYWW3,
+    locationName.JIGGYWW4,
+    locationName.JIGGYWW5,
+    locationName.JIGGYWW7,
+    locationName.JIGGYWW8,
+    locationName.JIGGYJR3,
+    locationName.JIGGYJR4,
+    locationName.JIGGYJR9,
+    locationName.JIGGYTD3,
+    locationName.JIGGYTD5,
+    locationName.JIGGYTD6,
+    locationName.JIGGYTD7,
+    locationName.JIGGYGI1,
+    locationName.JIGGYGI2,
+    locationName.JIGGYGI3,
+    locationName.JIGGYGI4,
+    locationName.JIGGYGI6,
+    locationName.JIGGYGI9,
+    locationName.JIGGYHP1,
+    locationName.JIGGYHP3,
+    locationName.JIGGYHP5,
+    locationName.JIGGYHP6,
+    locationName.JIGGYHP7,
+    locationName.JIGGYHP8,
+    locationName.JIGGYHP9,
+    locationName.JIGGYHP10,
+    locationName.JIGGYCC2,
+    locationName.JIGGYCC3,
+    locationName.JIGGYCC4,
+    locationName.JIGGYCC7,
+    locationName.JIGGYIH5,
+    locationName.JIGGYIH6,
+    locationName.JIGGYIH7,
+    locationName.JIGGYIH8,
+    locationName.JIGGYIH9,
+    locationName.GLOWBOMEG,
+    locationName.HONEYCJR3,
+    locationName.CHEATOGM1,
+    locationName.CHEATOWW3,
+    locationName.CHEATOJR1,
+    locationName.CHEATOTL1,
+    locationName.CHEATOGI3,
+    locationName.CHEATOCC1,
+    locationName.CHEATOCC2,
+    locationName.CHEATOR3,
+    locationName.CHEATOR4,
+    locationName.CHEATOR5,
+    locationName.HONEYBR4,
+    locationName.HONEYBR5,
+    locationName.SCRUT,
+    locationName.SCRAT,
+    locationName.GROGGY,
+    locationName.GAMETTE,
+    locationName.BETETTE,
+    locationName.ALPHETTE,
+    locationName.SKIVF1,
+    locationName.SKIVF2,
+    locationName.NESTGM15,
+    locationName.NESTTL35,
+    locationName.NESTGI50,
+    locationName.NESTGI51,
+    locationName.NESTGI52,
+    locationName.NESTHP21,
+    locationName.NESTHP22,
+    locationName.SIGNCC2,
+    locationName.WARPCK2,
+]
 
 @dataclass
 class HintData:
@@ -84,12 +161,12 @@ class Hint:
             main_batch = {remaining_locations.pop() for _ in range(min(len(remaining_locations), MAIN_BATCH_SIZE))}
 
             main_batch_state = base_state.copy()
-            
+
             while main_batch:
                 main_batch_state.sweep_for_advancements(checked_locations=main_batch_state.locations_checked | main_batch)
 
                 current_sphere_locations = {loc for loc in main_batch if main_batch_state.can_reach(loc)}
-                
+
                 if not current_sphere_locations:
                     # Remaining locations are unreachable, so not required.
                     for location in main_batch:
@@ -118,18 +195,19 @@ class Hint:
                             for unreachable in {location for location in remaining_locations if not test_state.can_reach(location)}:
                                 remaining_locations.remove(unreachable)
                                 Hint.item_requirement_cache[unreachable] = []
-                            
+
                             for unreachable in {location for location in main_batch if not test_state.can_reach(location)}:
                                 main_batch.remove(unreachable)
                                 Hint.item_requirement_cache[unreachable] = []
 
                     # We finished a sphere batch, so we update the main batch state by collecting the sphere batch.
                     main_batch_state.sweep_for_advancements(checked_locations=main_batch_state.locations_checked | remaining_locations | main_batch | current_sphere_locations)
-            
+
             # We finished a main batch, so we update the base state for the next main batch.
             base_state.sweep_for_advancements(checked_locations=base_state.locations_checked | remaining_locations)
         # Save final state for lost hints
         Hint.final_state = base_state
+
     @staticmethod
     def is_last_cryptic_hint_world(world: "BanjoTooieWorld"):
         tooie_worlds: List[BanjoTooieWorld] = [
@@ -170,6 +248,17 @@ class Hint:
     def __format_accessibility(self) -> str:
         return "" if Hint.final_state.can_reach(self.location) else "lost "
 
+    @property
+    def __is_progression_useful(self) -> bool:
+        classification = self.location.item.classification
+        return (
+            ItemClassification.progression in classification
+            and ItemClassification.useful in classification
+        )
+
+    def __truly(self) -> str:
+        return "truly " if self.__is_progression_useful else ""
+
     def __format_location(self, capitalize: bool) -> str:
         if self.location.player == self.world.player:
             return f"{'Your' if capitalize else 'your'} {self.location.name}"
@@ -190,18 +279,20 @@ class Hint:
     def __cryptic_hint_text(self) -> str:
         formatted_location = self.__format_location(capitalize=True)
         formatted_accessibility = self.__format_accessibility()
+        truly = self.__truly()
+        item_classification = self.location.item.classification
         if self.location.item.advancement:
             if self.world.player in Hint.item_requirement_cache[self.location]:
                 return f"{formatted_location} is on the Wahay of the Duo."
             if Hint.item_requirement_cache[self.location]:
                 return f"{formatted_location} is on the Wahay of the Archipelago."
             if self.one_of_a_kind:
-                return f"{formatted_location} has a {formatted_accessibility}legendary one-of-a-kind item."
-            if self.location.item.classification == ItemClassification.progression:
-                return f"{formatted_location} has a {formatted_accessibility}wonderful item."
-            if ItemClassification.skip_balancing in self.location.item.classification \
-                or ItemClassification.deprioritized in self.location.item.classification:
+                return f"{formatted_location} has a {formatted_accessibility}{truly}legendary one-of-a-kind item."
+            if ItemClassification.skip_balancing in item_classification \
+                or ItemClassification.deprioritized in item_classification:
                 return f"{formatted_location} has a {formatted_accessibility}great item."
+            if ItemClassification.progression in item_classification:
+                return f"{formatted_location} has a {formatted_accessibility}{truly}wonderful item."
         if self.location.item.classification == ItemClassification.useful:
             return f"{formatted_location} has a {formatted_accessibility}good item."
         if self.location.item.classification == ItemClassification.filler:
@@ -331,133 +422,102 @@ def generate_suggestion_hint(world: "BanjoTooieWorld", hint_datas: List[HintData
             )
     hint_datas.append(HintData(hint))
 
-SLOW_LOCATION_NAMES = [
-    locationName.JINJOGM1,
-    locationName.JINJOGI3,
-    locationName.JINJOGI5,
-    locationName.JIGGYMT1,
-    locationName.JIGGYMT5,
-    locationName.JIGGYGM5,
-    locationName.JIGGYMT3,
-    locationName.JIGGYWW1,
-    locationName.JIGGYWW2,
-    locationName.JIGGYWW3,
-    locationName.JIGGYWW4,
-    locationName.JIGGYWW5,
-    locationName.JIGGYWW7,
-    locationName.JIGGYWW8,
-    locationName.JIGGYJR3,
-    locationName.JIGGYJR4,
-    locationName.JIGGYJR9,
-    locationName.JIGGYTD3,
-    locationName.JIGGYTD5,
-    locationName.JIGGYTD6,
-    locationName.JIGGYTD7,
-    locationName.JIGGYGI1,
-    locationName.JIGGYGI2,
-    locationName.JIGGYGI3,
-    locationName.JIGGYGI4,
-    locationName.JIGGYGI6,
-    locationName.JIGGYGI9,
-    locationName.JIGGYHP1,
-    locationName.JIGGYHP3,
-    locationName.JIGGYHP5,
-    locationName.JIGGYHP6,
-    locationName.JIGGYHP7,
-    locationName.JIGGYHP8,
-    locationName.JIGGYHP9,
-    locationName.JIGGYHP10,
-    locationName.JIGGYCC2,
-    locationName.JIGGYCC3,
-    locationName.JIGGYCC4,
-    locationName.JIGGYCC7,
-    locationName.JIGGYIH5,
-    locationName.JIGGYIH6,
-    locationName.JIGGYIH7,
-    locationName.JIGGYIH8,
-    locationName.JIGGYIH9,
-    locationName.GLOWBOMEG,
-    locationName.HONEYCJR3,
-    locationName.CHEATOGM1,
-    locationName.CHEATOWW3,
-    locationName.CHEATOJR1,
-    locationName.CHEATOTL1,
-    locationName.CHEATOGI3,
-    locationName.CHEATOCC1,
-    locationName.CHEATOCC2,
-    locationName.CHEATOR3,
-    locationName.CHEATOR4,
-    locationName.CHEATOR5,
-    locationName.HONEYBR4,
-    locationName.HONEYBR5,
-    locationName.SCRUT,
-    locationName.SCRAT,
-    locationName.GROGGY,
-    locationName.GAMETTE,
-    locationName.BETETTE,
-    locationName.ALPHETTE,
-    locationName.SKIVF1,
-    locationName.SKIVF2,
-    locationName.NESTGM15,
-    locationName.NESTTL35,
-    locationName.NESTGI50,
-    locationName.NESTGI51,
-    locationName.NESTGI52,
-    locationName.NESTHP21,
-    locationName.NESTHP22,
-    locationName.SIGNCC2,
-    locationName.WARPCK2,
-]
-
 def compute_item_requirement(world: "BanjoTooieWorld"):
     if not Hint.item_requirement_cache:
         Hint.compute_item_requirement_cache(world)
 
+
+def determine_hintable_locations(multiworld: MultiWorld, game: str, fill_locations: list[Location]) -> None:
+    for bt_world in multiworld.get_game_worlds(game):
+        bt_world.hintable_locations = {
+            location.name for location in fill_locations
+            if location.player == bt_world.player
+            and location.address is not None
+            and location.progress_type != LocationProgressType.EXCLUDED
+        }
+
+
 def choose_hinted_locations(world: "BanjoTooieWorld"):
     choose_move_locations(world)
-    choose_slow_locations(world)
-    choose_random_locations(world)
+    choose_weighted_locations(world)
 
     if world.options.hint_clarity == HintClarity.option_cryptic:
         Hint.submit_hinted_locations(world.hinted_locations)
 
-def choose_random_locations(world: "BanjoTooieWorld"):
-    if len(world.hinted_locations) >= world.options.signpost_hints:
-        return
-    remaining_locations = [location for location in world.get_locations() if location not in world.hinted_locations and should_consider_location(location)]
-    world.random.shuffle(remaining_locations)
-    while len(world.hinted_locations) < world.options.signpost_hints:
-        world.hinted_locations.add(remaining_locations.pop())
 
-def get_slow_location_weight(location: Location) -> int:
-    if location.item.classification == ItemClassification.progression:
+def get_slow_location_names(world: "BanjoTooieWorld") -> set[str]:
+    slow_names = set(SLOW_LOCATION_NAMES)
+    if world.options.randomize_bt_moves.value:
+        sorted_silos = sorted(world.jamjars_siloname_costs.keys(), key=lambda name: world.jamjars_siloname_costs[name])
+        for silo_name in sorted_silos[-6:]:
+            slow_names.add(silo_name)
+    return slow_names
+
+
+def item_quality_weight(item_classification: ItemClassification) -> int:
+    if ItemClassification.progression in item_classification and ItemClassification.useful in item_classification:
         return 20
-    elif location.item.classification & ItemClassification.progression_skip_balancing\
-            == ItemClassification.progression_skip_balancing\
-        or location.item.classification & ItemClassification.progression_deprioritized\
-            == ItemClassification.progression_deprioritized:
+    if ItemClassification.progression in item_classification and (
+        ItemClassification.deprioritized in item_classification
+        or ItemClassification.skip_balancing in item_classification
+    ):
         return 5
-    elif location.item.classification == ItemClassification.useful:
+    if ItemClassification.progression in item_classification:
+        return 10
+    if ItemClassification.useful in item_classification:
         return 3
+    if ItemClassification.trap in item_classification:
+        return 0.01 # Let's keep it a surprise!
     return 1
 
-def choose_slow_locations(world: "BanjoTooieWorld"):
-    if len(world.hinted_locations) >= world.options.signpost_hints:
+
+def location_quality_weight(weight: int, location: Location, slow_names: set[str]) -> int:
+    if location.progress_type == LocationProgressType.PRIORITY:
+        return 20
+    if location.name in slow_names:
+        return 10
+    return weight
+
+
+def location_weight(world: "BanjoTooieWorld", location: Location, slow_names: set[str]) -> float:
+    weight = 1
+    weight *= location_quality_weight(weight, location, slow_names)
+    weight *= item_quality_weight(location.item.classification)
+    return weight
+
+
+def weighted_pick_locations(
+    world: "BanjoTooieWorld",
+    candidates: list[Location],
+    slow_names: set[str],
+    count: int,
+) -> list[Location]:
+    if count <= 0:
+        return []
+
+    weighted_candidates = [
+        (location, location_weight(world, location, slow_names))
+        for location in candidates
+    ]
+    weighted_candidates.sort(key=lambda pair: world.random.random() / pair[1])
+    return [location for location, _ in weighted_candidates[:count]]
+
+
+def choose_weighted_locations(world: "BanjoTooieWorld") -> None:
+    target_count = world.options.signpost_hints.value
+    if len(world.hinted_locations) >= target_count:
         return
-    slow_locations = [location for location in world.get_locations() if location.name in SLOW_LOCATION_NAMES]
 
-    if world.options.randomize_bt_moves.value:
-        sorted_silos = [k for k, v in sorted(world.jamjars_siloname_costs.items(), key=lambda item: item[1])]
-        for _ in range(1, 7):
-            slow_locations.append(get_location_by_name(world, sorted_silos.pop()))
+    need = target_count - len(world.hinted_locations)
+    slow_names = get_slow_location_names(world)
 
-    unhinted_slow_locations = list(set([location for location in slow_locations if location not in world.hinted_locations]))
-    weights = [get_slow_location_weight(hint) for hint in unhinted_slow_locations]
-    locations_weights = list(zip(unhinted_slow_locations, weights))
-    locations_weights = sorted(locations_weights, key=lambda x: world.random.random() / x[1])
-    weighted_locations = list(map(lambda lw: lw[0], locations_weights))
-    
-    world.hinted_locations.update(weighted_locations[:world.options.signpost_hints.value - len(world.hinted_locations)])
+    candidates = [
+        location for location in world.get_locations()
+        if location not in world.hinted_locations
+        and is_hint_eligible(world, location)
+    ]
+    world.hinted_locations.update(weighted_pick_locations(world, candidates, slow_names, need))
+
 
 def choose_move_locations(world: "BanjoTooieWorld"):
     all_moves_names = []
@@ -468,8 +528,10 @@ def choose_move_locations(world: "BanjoTooieWorld"):
     all_moves_names.extend(bk_moves_table.keys())
     all_moves_names.extend(progressive_ability_table.keys())
 
-    all_move_locations = [location for location in get_all_hintable_locations(world)
-                          if location.item.name in all_moves_names and location.item.player == world.player]
+    all_move_locations = [
+        location for location in get_player_hintable_locations(world)
+        if location.item.name in all_moves_names and location.item.player == world.player
+    ]
     world.random.shuffle(all_move_locations)
 
     for location in all_move_locations:
@@ -480,34 +542,15 @@ def choose_move_locations(world: "BanjoTooieWorld"):
             world.hinted_locations.add(location)
 
 
-def get_location_by_name(world: "BanjoTooieWorld", name: str) -> Location | None:
-    potential_match = [location for location in get_player_hintable_locations(world) if location.name == name]
-    if potential_match:
-        return potential_match[0]
-    return None
-
-
-def get_all_hintable_locations(world: "BanjoTooieWorld") -> List[Location]:
-    return [location for location in world.multiworld.get_locations() if should_consider_location(location)]
-
-
 def get_player_hintable_locations(world: "BanjoTooieWorld") -> List[Location]:
-    return [location for location in world.get_locations() if should_consider_location(location)]
-
-
-def should_consider_location(location: Location) -> bool:
-    if not location.item or not location.address:
-        return False
-    if location.progress_type == LocationProgressType.EXCLUDED:
-        return False
-
-    location_hint_blacklist = [
-        *WorldUnlocks_table.keys(),
-        *MumboTokenBoss_table.keys(),
-        *MumboTokenGames_table.keys(),
-        *MumboTokenJinjo_table.keys(),
+    return [
+        location for location in world.get_locations()
+        if is_hint_eligible(world, location)
     ]
-    return location.name not in location_hint_blacklist
+
+
+def is_hint_eligible(world: "BanjoTooieWorld", location: Location) -> bool:
+    return location.name in world.hintable_locations
 
 
 def get_signpost_location_ids() -> List[int]:

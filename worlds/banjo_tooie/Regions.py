@@ -19,13 +19,7 @@ BANJO_TOOIE_REGIONS: Dict[str, List[str]] = {
         locationName.ROYSTEN1,
         locationName.ROYSTEN2,
     ],
-    regionName.SMGL:     [
-        locationName.CHEATOR1,
-        locationName.CHEATOR2,
-        locationName.CHEATOR3,
-        locationName.CHEATOR4,
-        locationName.CHEATOR5
-    ],
+    regionName.SMGL:     [],
     regionName.IOHJV:    [
         locationName.JIGGYIH1,
         locationName.JIGGYIH2,
@@ -1518,6 +1512,15 @@ def create_regions(self):
         region_map[regionName.IOHPL].append(locationName.HONEYBR4)
         region_map[regionName.IOHPL].append(locationName.HONEYBR5)
 
+    if self.options.cheato_rewards.value:
+        region_map[regionName.SMGL].extend([
+            locationName.CHEATOR1,
+            locationName.CHEATOR2,
+            locationName.CHEATOR3,
+            locationName.CHEATOR4,
+            locationName.CHEATOR5,
+        ])
+
     if self.options.skip_puzzles.value:
         region_map[regionName.IOHWH].append(locationName.W1)
         region_map[regionName.IOHWH].append(locationName.W2)
@@ -1752,7 +1755,7 @@ def connect_regions(self):
         }, {
             regionName.HFPE: lambda state: rules.hfp_jiggy(state),
             regionName.JRLE: lambda state: rules.jrl_jiggy(state),
-            regionName.CHUFFY: lambda state: rules.can_beat_king_coal(state) and rules.ioh_to_chuffy(state),
+            regionName.CHUFFY: lambda state: rules.ioh_to_chuffy(state),
             regionName.IOHPL: lambda state: rules.PG_to_PL(state),
             regionName.IHSILOS: lambda state: state.has(itemName.SILOIOHCT, player)
         })

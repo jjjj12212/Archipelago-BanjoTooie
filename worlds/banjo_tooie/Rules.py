@@ -953,7 +953,7 @@ class BanjoTooieRules:
 
     def jiggy_targitzan(self, state: CollectionState) -> bool:
         if self.intended_logic(state):
-            return self.blue_eggs_item(state) or self.fire_eggs_item(state) or self.grenade_eggs_item(state)
+            return self.blue_eggs_item(state) or self.fire_eggs_item(state)
         else:
             return (self.blue_eggs_item(state) or self.fire_eggs_item(state))\
                    or (self.ice_eggs_item(state) and self.beak_bayonet(state))\
@@ -1410,8 +1410,7 @@ class BanjoTooieRules:
             return self.talon_trot(state)\
                     or self.split_up(state) and self.snooze_pack(state) and self.tall_jump(state)
         else:
-            return self.tall_jump(state) or self.talon_trot(state)\
-                   or self.split_up(state) and self.snooze_pack(state) and self.tall_jump(state)
+            return self.tall_jump(state) or self.talon_trot(state)
 
     def can_cross_bonfire_cavern(self, state: CollectionState) -> bool:
         if self.intended_logic(state):
@@ -1480,9 +1479,9 @@ class BanjoTooieRules:
 
     def jiggy_floor5(self, state: CollectionState) -> bool:
         if self.intended_logic(state) or self.easy_tricks_logic(state):
-            return self.split_up(state)
+            return self.split_up(state) and (self.tall_jump(state) or self.wing_whack(state) or self.glide(state) or self.leg_spring(state))
         else:
-            return self.split_up(state) or self.clockwork_shot(state)
+            return self.split_up(state) and (self.tall_jump(state) or self.wing_whack(state) or self.glide(state) or self.leg_spring(state)) or self.clockwork_shot(state)
 
     def jiggy_quality_control(self, state: CollectionState) -> bool:
         logic = True
@@ -1514,7 +1513,7 @@ class BanjoTooieRules:
     def jiggy_guarded(self, state: CollectionState) -> bool:
         if self.intended_logic(state):
             return self.split_up(state) and self.claw_clamber_boots(state) and self.egg_aim(state) and\
-                    (self.blue_eggs(state) or self.fire_eggs(state) or self.grenade_eggs(state))\
+                    (self.fire_eggs(state) or self.grenade_eggs(state))\
                     and (self.spring_pad(state) or self.wing_whack(state) or self.glide(state))\
                     and (self.tall_jump(state) or self.leg_spring(state))
         elif self.easy_tricks_logic(state):
@@ -1522,7 +1521,7 @@ class BanjoTooieRules:
                     ((self.claw_clamber_boots(state) or state.can_reach_region(regionName.GI2, self.player)) and self.spring_pad(state)
                         or self.claw_clamber_boots(state) and (self.wing_whack(state) or self.glide(state)) and (self.egg_aim(state) or self.wing_whack(state))
                         or self.leg_spring(state) and self.glide(state) and (self.egg_aim(state) or self.wing_whack(state)))\
-                    and (self.blue_eggs(state) or self.fire_eggs(state) or self.grenade_eggs(state))
+                    and (self.fire_eggs(state) or self.grenade_eggs(state))
         else:
             return self.split_up(state) and (self.tall_jump(state) or self.leg_spring(state)) and\
                    ((self.claw_clamber_boots(state) or state.can_reach_region(regionName.GI2, self.player)) and self.spring_pad(state)
@@ -1899,7 +1898,6 @@ class BanjoTooieRules:
             return self.turbo_trainers(state)
         elif self.easy_tricks_logic(state):
             return self.turbo_trainers(state) or self.TDL_flight_pad(state)\
-                or (self.tall_jump(state) and self.very_long_jump(state) and self.grip_grab(state))\
                 or self.split_up(state)
         else:
             return self.turbo_trainers(state) or self.TDL_flight_pad(state) or self.clockwork_shot(state)\
@@ -2112,8 +2110,12 @@ class BanjoTooieRules:
         if self.intended_logic(state):
             return self.slightly_elevated_ledge(state)
         elif self.easy_tricks_logic(state):
-            return self.grip_grab(state) or (self.leg_spring(state) and
-                   (self.wing_whack(state) or self.glide(state)))
+            return self.grip_grab(state) and (
+                        self.tall_jump(state)
+                        or self.talon_trot(state) and self.flutter(state)
+                        or self.flap_flip(state)
+                    )\
+                    or (self.leg_spring(state) and (self.wing_whack(state) or self.glide(state)))
         else:
             return self.grip_grab(state) or (self.leg_spring(state) and
                    (self.wing_whack(state) or self.glide(state)))\
@@ -2385,7 +2387,7 @@ class BanjoTooieRules:
         if self.intended_logic(state):
             return self.small_elevation(state) and self.dive(state)
         elif self.easy_tricks_logic(state):
-            return self.dive(state) or self.shack_pack(state) and self.tall_jump(state)
+            return self.dive(state) or self.shack_pack(state)
         else:
             return self.dive(state) or self.shack_pack(state)
 
@@ -2733,7 +2735,8 @@ class BanjoTooieRules:
                (self.small_elevation(state) or self.beak_buster(state)) and (self.fire_eggs(state) or self.has_explosives(state) or self.bill_drill(state) or self.dragon_kazooie(state))
                or (state.has(itemName.MUMBOHP, self.player) and self.tall_jump(state))
                or self.split_up(state) and (self.tall_jump(state) and self.leg_spring(state)) and (self.fire_eggs(state) or self.has_explosives(state))
-               or self.clockwork_shot(state))
+               or self.clockwork_shot(state)
+               or (self.has_explosives(state) or state.has(itemName.MUMBOHP, self.player)) and self.claw_clamber_boots(state))
 
     def jinjo_trash_can(self, state: CollectionState) -> bool:
         if self.intended_logic(state):
@@ -2787,7 +2790,7 @@ class BanjoTooieRules:
         elif self.easy_tricks_logic(state):
             return self.climb(state) or state.has(itemName.HUMBACC, self.player) or self.leg_spring(state)
         else:
-            return self.climb(state) or state.has(itemName.HUMBACC, self.player) or self.leg_spring(state) or self.clockwork_shot(state)
+            return self.climb(state) or state.has(itemName.HUMBACC, self.player) or self.leg_spring(state) or self.clockwork_shot(state) or self.flap_flip(state)
 
     def treble_jv(self, state: CollectionState) -> bool:
         if self.intended_logic(state) or self.easy_tricks_logic(state):
@@ -2824,10 +2827,10 @@ class BanjoTooieRules:
 
     def treble_gi(self, state: CollectionState) -> bool:
         if self.intended_logic(state):
-            return state.can_reach_region(regionName.GI1, self.player) and self.split_up(state) and self.claw_clamber_boots(state)\
+            return state.can_reach_region(regionName.GI1, self.player) and (self.split_up(state) or self.world.options.open_gi_frontdoor.value) and self.claw_clamber_boots(state)\
                     or state.can_reach_region(regionName.GIF, self.player)
         elif self.easy_tricks_logic(state):
-            return state.can_reach_region(regionName.GI1, self.player) and (self.split_up(state) and self.claw_clamber_boots(state)
+            return state.can_reach_region(regionName.GI1, self.player) and ((self.split_up(state) or self.world.options.open_gi_frontdoor.value) and self.claw_clamber_boots(state)
                     or self.leg_spring(state) and self.glide(state) and
                         (self.wing_whack(state) or self.egg_aim(state)))\
                     or state.can_reach_region(regionName.GIF, self.player)
@@ -3481,8 +3484,8 @@ class BanjoTooieRules:
         elif self.easy_tricks_logic(state):
             return self.small_elevation(state) or self.air_rat_a_tat_rap(state) or self.beak_buster(state) or self.claw_clamber_boots(state)
         else:
-            return self.small_elevation(state) or self.air_rat_a_tat_rap(state) or self.clockwork_shot(state) or self.beak_buster(state) or self.claw_clamber_boots(state)
-
+            return True
+    
     def nest_mt_stadium(self, state: CollectionState) -> bool:
         if self.intended_logic(state) or self.easy_tricks_logic(state):
             return self.MT_flight_pad(state)
@@ -3574,9 +3577,9 @@ class BanjoTooieRules:
         if self.intended_logic(state):
             return self.small_elevation(state)
         elif self.easy_tricks_logic(state):
-            return self.small_elevation(state) or self.grip_grab(state) or self.beak_buster(state)
+            return self.small_elevation(state) or self.grip_grab(state) or self.beak_buster(state) or self.ggm_trot(state)
         else:
-            return self.small_elevation(state) or self.grip_grab(state) or self.clockwork_shot(state) or self.beak_buster(state)
+            return self.small_elevation(state) or self.grip_grab(state) or self.clockwork_shot(state) or self.beak_buster(state) or self.ggm_trot(state)
 
     def nest_toxic_gas_cave(self, state: CollectionState) -> bool:
         if self.glitches_logic(state):
@@ -3891,7 +3894,13 @@ class BanjoTooieRules:
         if self.intended_logic(state):
             return self.snooze_pack(state)
         elif self.easy_tricks_logic(state):
-            return True # You have to get crushed anyway in the intended strat. Is it fair that doing it without snooze pack is in easy tricks?
+            return self.snooze_pack(state)\
+                    or self.split_up(state) and self.tall_jump(state)\
+                    or self.wing_whack(state)\
+                    or self.leg_spring(state)\
+                    or self.clockwork_eggs(state)\
+                    or self.talon_trot(state)\
+                    or self.flap_flip(state)
         else:
             return True
 
@@ -3925,12 +3934,9 @@ class BanjoTooieRules:
             return self.snooze_pack(state)
         elif self.easy_tricks_logic(state):
             return self.snooze_pack(state)\
-                    or self.talon_trot(state)\
                     or self.split_up(state) and self.tall_jump(state)\
                     or self.wing_whack(state)\
-                    or self.glide(state)\
                     or self.leg_spring(state)\
-                    or self.flap_flip(state)\
                     or self.clockwork_eggs(state)
         else:
             return self.snooze_pack(state)\
@@ -4699,7 +4705,7 @@ class BanjoTooieRules:
         if self.intended_logic(state):
             logic = state.can_reach_region(regionName.TLBOSS, self.player)
         elif self.easy_tricks_logic(state):
-            logic =  state.can_reach_region(regionName.TLBOSS, self.player) or self.solo_banjo_to_terry(state)
+            logic =  state.can_reach_region(regionName.TLBOSS, self.player)
         elif self.hard_tricks_logic(state):
             logic = state.can_reach_region(regionName.TLBOSS, self.player) or self.solo_banjo_to_terry(state)
         elif self.glitches_logic(state):
@@ -4955,7 +4961,7 @@ class BanjoTooieRules:
         if self.intended_logic(state):
             hasAttack = self.blue_eggs(state) or self.grenade_eggs(state) or self.ice_eggs(state)
         elif self.easy_tricks_logic(state):
-            hasAttack = self.blue_eggs(state) or self.grenade_eggs(state) or self.ice_eggs(state) or self.beak_barge(state) or self.roll(state) or self.air_rat_a_tat_rap(state)
+            hasAttack = self.blue_eggs(state) or self.grenade_eggs(state) or self.ice_eggs(state) or self.roll(state) or self.air_rat_a_tat_rap(state)
         else:
             hasAttack = self.blue_eggs(state) or self.grenade_eggs(state) or self.ice_eggs(state) or self.beak_barge(state) or self.roll(state)\
             or self.air_rat_a_tat_rap(state) or self.ground_rat_a_tat_rap(state) or self.breegull_bash(state)
@@ -6254,7 +6260,7 @@ class BanjoTooieRules:
             return self.small_elevation(state) and state.has(itemName.MUMBOGM, self.player)\
                     and state.can_reach_region(regionName.GM, self.player)
         else:
-            return self.ggm_trot(state) and state.has(itemName.MUMBOGM, self.player)\
+            return (self.ggm_trot(state) or self.small_elevation(state)) and state.has(itemName.MUMBOGM, self.player)\
                    and state.can_reach_region(regionName.GM, self.player)
 
     def ggm_trot(self, state: CollectionState) -> bool:
@@ -6339,7 +6345,7 @@ class BanjoTooieRules:
         return state.has(itemName.ROAR, self.player) or not self.world.options.randomize_dino_roar.value
 
     def TDL_flight_pad(self, state: CollectionState) -> bool:
-        if self.intended_logic(state):
+        if self.intended_logic(state) or self.easy_tricks_logic(state):
             return self.can_beat_terry(state) and self.springy_step_shoes(state) and self.flight_pad(state)
         else:
             return self.can_beat_terry(state) and self.flight_pad(state)\
@@ -6407,6 +6413,7 @@ class BanjoTooieRules:
                             or self.pack_whack(state)
                             or self.clockwork_shot(state)
                             or self.humbaHFP(state)
+                            or (self.has_explosives(state) or state.has(itemName.MUMBOHP, self.player)) and self.claw_clamber_boots(state)
                             )
 
     def notes_lower_icy_side(self, state: CollectionState) -> bool:

@@ -36,24 +36,24 @@ token_table = {
 }
 
 moves_table = {
-    itemName.GGRAB:         ItemData(1230753, 1, ItemClassification.progression, locationName.GGRAB),
+    itemName.GGRAB:         ItemData(1230753, 1, ItemClassification.progression | ItemClassification.useful, locationName.GGRAB),
     itemName.BBLASTER:      ItemData(1230754, 1, ItemClassification.progression, locationName.BBLASTER),
-    itemName.EGGAIM:        ItemData(1230755, 1, ItemClassification.progression, locationName.EGGAIM),
+    itemName.EGGAIM:        ItemData(1230755, 1, ItemClassification.progression | ItemClassification.useful, locationName.EGGAIM),
     itemName.FEGGS:         ItemData(1230756, 1, ItemClassification.progression, locationName.FEGGS),
     itemName.BDRILL:        ItemData(1230757, 1, ItemClassification.progression, locationName.BDRILL),
     itemName.BBAYONET:      ItemData(1230758, 1, ItemClassification.progression, locationName.BBAYONET),
     itemName.GEGGS:         ItemData(1230759, 1, ItemClassification.progression, locationName.GEGGS),
     itemName.AIREAIM:       ItemData(1230760, 1, ItemClassification.progression, locationName.AIREAIM),
-    itemName.SPLITUP:       ItemData(1230761, 1, ItemClassification.progression, locationName.SPLITUP),
+    itemName.SPLITUP:       ItemData(1230761, 1, ItemClassification.progression | ItemClassification.useful, locationName.SPLITUP),
     itemName.PACKWH:        ItemData(1230762, 1, ItemClassification.progression, locationName.PACKWH),
     itemName.IEGGS:         ItemData(1230763, 1, ItemClassification.progression, locationName.IEGGS),
     itemName.WWHACK:        ItemData(1230764, 1, ItemClassification.progression, locationName.WWHACK),
     itemName.TTORP:         ItemData(1230765, 1, ItemClassification.progression, locationName.TTORP),
     itemName.AUQAIM:        ItemData(1230766, 1, ItemClassification.progression, locationName.AUQAIM),
-    itemName.CEGGS:         ItemData(1230767, 1, ItemClassification.progression, locationName.CEGGS),
+    itemName.CEGGS:         ItemData(1230767, 1, ItemClassification.progression | ItemClassification.useful, locationName.CEGGS),
     itemName.SPRINGB:       ItemData(1230768, 1, ItemClassification.progression, locationName.SPRINGB),
     itemName.TAXPACK:       ItemData(1230769, 1, ItemClassification.progression, locationName.TAXPACK),
-    itemName.HATCH:         ItemData(1230770, 1, ItemClassification.progression, locationName.HATCH),
+    itemName.HATCH:         ItemData(1230770, 1, ItemClassification.progression | ItemClassification.useful, locationName.HATCH),
     itemName.SNPACK:        ItemData(1230771, 1, ItemClassification.progression, locationName.SNPACK),
     itemName.LSPRING:       ItemData(1230772, 1, ItemClassification.progression, locationName.LSPRING),
     itemName.CLAWBTS:       ItemData(1230773, 1, ItemClassification.progression, locationName.CLAWBTS),
@@ -70,14 +70,14 @@ dino_table = {
 }
 
 bk_moves_table = {
-    itemName.DIVE:          ItemData(1230810, 1, ItemClassification.progression, ""),
+    itemName.DIVE:          ItemData(1230810, 1, ItemClassification.progression | ItemClassification.useful, ""),
     itemName.FPAD:          ItemData(1230811, 1, ItemClassification.progression, ""),
     itemName.FFLIP:         ItemData(1230812, 1, ItemClassification.progression, ""),
     itemName.EGGSHOOT:      ItemData(1230813, 1, ItemClassification.progression, ""),
     itemName.ROLL:          ItemData(1230814, 1, ItemClassification.progression, ""),
-    itemName.TTROT:         ItemData(1230815, 1, ItemClassification.progression, ""),
-    itemName.TJUMP:         ItemData(1230816, 1, ItemClassification.progression, ""),
-    itemName.CLIMB:         ItemData(1230817, 1, ItemClassification.progression, ""),
+    itemName.TTROT:         ItemData(1230815, 1, ItemClassification.progression | ItemClassification.useful, ""),
+    itemName.TJUMP:         ItemData(1230816, 1, ItemClassification.progression | ItemClassification.useful, ""),
+    itemName.CLIMB:         ItemData(1230817, 1, ItemClassification.progression | ItemClassification.useful, ""),
     itemName.FLUTTER:       ItemData(1230818, 1, ItemClassification.progression, ""),
     itemName.WWING:         ItemData(1230819, 1, ItemClassification.progression, ""),
     itemName.BBUST:         ItemData(1230820, 1, ItemClassification.progression, ""),
@@ -92,14 +92,14 @@ bk_moves_table = {
 
 progressive_ability_table = {
     itemName.PBBUST:        ItemData(1230828, 2, ItemClassification.progression, ""),
-    itemName.PEGGS:         ItemData(1230829, 4, ItemClassification.progression, ""),
+    itemName.PEGGS:         ItemData(1230829, 4, ItemClassification.progression | ItemClassification.useful, ""),
     itemName.PSHOES:        ItemData(1230830, 4, ItemClassification.progression, ""),
-    itemName.PSWIM:         ItemData(1230831, 3, ItemClassification.progression, ""),
+    itemName.PSWIM:         ItemData(1230831, 3, ItemClassification.progression | ItemClassification.useful, ""),
     itemName.PBASH:         ItemData(1230832, 2, ItemClassification.progression, ""),
     itemName.PFLIGHT:       ItemData(1230782, 3, ItemClassification.progression, ""),
-    itemName.PEGGAIM:       ItemData(1230783, 2, ItemClassification.progression, ""),
-    itemName.PASWIM:        ItemData(1230784, 5, ItemClassification.progression, ""),
-    itemName.PAEGGAIM:      ItemData(1230785, 4, ItemClassification.progression, ""),
+    itemName.PEGGAIM:       ItemData(1230783, 2, ItemClassification.progression | ItemClassification.useful, ""),
+    itemName.PASWIM:        ItemData(1230784, 5, ItemClassification.progression | ItemClassification.useful, ""),
+    itemName.PAEGGAIM:      ItemData(1230785, 4, ItemClassification.progression | ItemClassification.useful, ""),
 }
 
 progressive_ability_breakdown = {
@@ -194,7 +194,7 @@ nest_table = {
 }
 
 silo_table = {
-    itemName.SILOIOHJV:           ItemData(1230870,   1, ItemClassification.progression, locationName.SILOIOHJV),
+    itemName.SILOIOHJV:           ItemData(1230870,   1, ItemClassification.progression | ItemClassification.useful, locationName.SILOIOHJV),
     itemName.SILOIOHWH:           ItemData(1230871,   1, ItemClassification.progression, locationName.SILOIOHWH),
     itemName.SILOIOHPL:           ItemData(1230872,   1, ItemClassification.progression, locationName.SILOIOHPL),
     itemName.SILOIOHPG:           ItemData(1230873,   1, ItemClassification.progression, locationName.SILOIOHPG),

@@ -15,7 +15,7 @@ from typing import Dict, Any, List, Set
 import warnings, settings
 from dataclasses import asdict
 
-from .Hints import HintData, choose_hinted_locations, generate_hint_data
+from .Hints import HintData, choose_hinted_locations, determine_hintable_locations, generate_hint_data
 from .Items import BanjoTooieItem, ItemData, all_item_table, all_group_table, progressive_ability_breakdown
 from .Locations import LocationData, all_location_table, MTLoc_Table, GMLoc_table, WWLoc_table, \
     JRLoc_table, TLLoc_table, GILoc_table, HPLoc_table, CCLoc_table, MumboTokenGames_table, \
@@ -85,6 +85,32 @@ class BanjoTooieWeb(WebWorld):
 
     tutorials = [setup_en, setup_fr]
     option_groups = bt_option_groups
+
+
+def rerank_progitempool(
+    multiworld: MultiWorld,
+    game: str,
+    progitempool: list[Item],
+    fill_locations: list[Location],
+) -> None:
+    # If there are a lot of items to fit in few locations, help out the generator by sorting the items into a more
+    # easy to fill order. This reduces the chance of the fill algorithm getting stuck and having to swap items.
+    # Items closer to the end are more likely to be placed first, so we sort descending count.
+    # 0.40 is a heuristic threshold. The generator tends to be bad at generating past that point.
+    if not fill_locations or len(progitempool) / len(fill_locations) < 0.40:
+        return
+
+    bt_players = {world.player for world in multiworld.get_game_worlds(game)}
+    bt_indices = [index for index, item in enumerate(progitempool) if item.player in bt_players]
+    bt_items = [progitempool[index] for index in bt_indices]
+
+    item_counts: dict[int, Counter[str]] = {player: Counter() for player in bt_players}
+    for item in bt_items:
+        item_counts[item.player][item.name] += 1
+
+    bt_items.sort(key=lambda item: item_counts[item.player][item.name])
+    for index, item in zip(bt_indices, bt_items):
+        progitempool[index] = item
 
 
 class BanjoTooieWorld(World):
@@ -215,6 +241,7 @@ class BanjoTooieWorld(World):
 
         self.hinted_locations: Set[Location] = set()
         self.hints: dict[int, HintData] = {}
+        self.hintable_locations: set[str] = set()
 
         super(BanjoTooieWorld, self).__init__(world, player)
 
@@ -282,6 +309,7 @@ class BanjoTooieWorld(World):
 
         if banjoItem.type not in (
             ItemClassification.progression,
+            ItemClassification.progression | ItemClassification.useful,
             ItemClassification.progression_deprioritized_skip_balancing,
             ItemClassification.useful,
             ItemClassification.filler,
@@ -788,9 +816,6 @@ class BanjoTooieWorld(World):
         if not self.options.randomize_stop_n_swap.value:
             self.banjo_pre_fills("StopnSwap", None, True)
 
-        if not self.options.cheato_rewards.value:
-            self.banjo_pre_fills("Cheats", None, True)
-
         if self.options.skip_puzzles.value:
             world_num = 1
             for world, amt in self.world_requirements.items():
@@ -969,29 +994,8 @@ class BanjoTooieWorld(World):
         filleritempool: list[Item],
         fill_locations: list[Location]
     ):
-        # If there are a lot of items to fit in few locations, help out the generator by sorting the items into a more
-        # easy to fill order. This reduces the chance of the fill algorithm getting stuck and having to swap items.
-        # 0.75 is a heuristic threshold; default BT settings is about 82% of the pool being progression.
-        if len(progitempool) / len(fill_locations) < 0.75:
-            return
-
-        bt_players = {world.player for world in multiworld.get_game_worlds(cls.game)}
-
-        # Count how many copies of each item exist for each BT player.
-        # Items with more copies are placed first, which helps AP's fill algorithm.
-        item_counts: dict[int, Counter[str]] = {player: Counter() for player in bt_players}
-        for item in progitempool:
-            if item.player in bt_players:
-                item_counts[item.player][item.name] += 1
-
-        def sort_pool(item: Item) -> int:
-            if item.player in item_counts:
-                return item_counts[item.player][item.name]
-            else:
-                # If it's not an item belonging to a Banjo-Tooie player, keep its order the same.
-                return 0
-
-        progitempool.sort(key=sort_pool)
+        determine_hintable_locations(multiworld, cls.game, fill_locations)
+        rerank_progitempool(multiworld, cls.game, progitempool, fill_locations)
 
     @classmethod
     def stage_write_spoiler(cls, world, spoiler_handle):
